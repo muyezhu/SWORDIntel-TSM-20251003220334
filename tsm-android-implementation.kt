@@ -76,8 +76,11 @@ dependencies {
     
     // Security & Crypto
     implementation("androidx.security:security-crypto:1.1.0-alpha06")
-    implementation("androidx.biometric:biometric:1.2.0-alpha05")
     implementation("com.google.crypto.tink:tink-android:1.9.0")
+    // YubiKey NFC Authentication
+    implementation("com.yubico.yubikit:android:2.4.0")
+    // Post-Quantum Cryptography
+    implementation("org.bouncycastle:bcprov-jdk18on:1.76")
     
     // Networking
     implementation("io.grpc:grpc-android:1.59.0")
@@ -222,8 +225,9 @@ import android.os.Build
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
-import androidx.biometric.BiometricManager
-import androidx.biometric.BiometricPrompt
+// REMOVED: Biometric imports - Using YubiKey + ZK proofs instead
+// import androidx.biometric.BiometricManager
+// import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import com.google.crypto.tink.Aead
@@ -258,49 +262,13 @@ class SecurityManager @Inject constructor(
     }
     
     /**
-     * Initialize biometric authentication
+     * YubiKey NFC Authentication - P2W5 Implementation
+     * Replaces biometric authentication with hardware security
      */
-    suspend fun authenticateBiometric(activity: FragmentActivity): BiometricResult {
-        return suspendCancellableCoroutine { continuation ->
-            val executor = ContextCompat.getMainExecutor(activity)
-            val biometricPrompt = BiometricPrompt(
-                activity,
-                executor,
-                object : BiometricPrompt.AuthenticationCallback() {
-                    override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-                        super.onAuthenticationSucceeded(result)
-                        continuation.resume(BiometricResult.Success)
-                    }
-                    
-                    override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
-                        super.onAuthenticationError(errorCode, errString)
-                        continuation.resume(
-                            BiometricResult.Error(errorCode, errString.toString())
-                        )
-                    }
-                    
-                    override fun onAuthenticationFailed() {
-                        super.onAuthenticationFailed()
-                        // Don't cancel here, let user retry
-                    }
-                }
-            )
-            
-            val promptInfo = BiometricPrompt.PromptInfo.Builder()
-                .setTitle("TSM Authentication")
-                .setSubtitle("Verify your identity to access sessions")
-                .setAllowedAuthenticators(
-                    BiometricManager.Authenticators.BIOMETRIC_STRONG or
-                    BiometricManager.Authenticators.DEVICE_CREDENTIAL
-                )
-                .build()
-            
-            biometricPrompt.authenticate(promptInfo)
-            
-            continuation.invokeOnCancellation {
-                biometricPrompt.cancelAuthentication()
-            }
-        }
+    suspend fun authenticateYubiKey(activity: FragmentActivity, userId: String): YubiKeyAuthResult {
+        // TODO P2W5: Implement YubiKey NFC authentication
+        // Will integrate with yubikey_integration.py backend
+        return YubiKeyAuthResult.NotImplemented("P2W5 Task 2: YubiKey NFC implementation")
     }
     
     /**
@@ -391,9 +359,10 @@ class SecurityManager @Inject constructor(
         }
     }
     
-    sealed class BiometricResult {
-        object Success : BiometricResult()
-        data class Error(val code: Int, val message: String) : BiometricResult()
+    sealed class YubiKeyAuthResult {
+        object Success : YubiKeyAuthResult()
+        data class Error(val code: Int, val message: String) : YubiKeyAuthResult()
+        data class NotImplemented(val message: String) : YubiKeyAuthResult()
     }
 }
 
@@ -681,7 +650,7 @@ fun TSMApp() {
         
         when (uiState) {
             is UiState.Unauthenticated -> {
-                BiometricAuthScreen(
+                YubiKeyAuthScreen(
                     onAuthenticate = { viewModel.authenticate() }
                 )
             }
@@ -863,7 +832,7 @@ fun SessionCard(
 }
 
 @Composable
-fun BiometricAuthScreen(onAuthenticate: () -> Unit) {
+fun YubiKeyAuthScreen(onAuthenticate: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -882,33 +851,57 @@ fun BiometricAuthScreen(onAuthenticate: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
             Icon(
-                imageVector = Icons.Default.Fingerprint,
+                imageVector = Icons.Default.Security,
                 contentDescription = null,
                 modifier = Modifier.size(80.dp),
                 tint = MaterialTheme.colorScheme.primary
             )
-            
+
             Text(
-                text = "Authentication Required",
+                text = "YubiKey Authentication Required",
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.SemiBold
             )
-            
+
             Text(
-                text = "Verify your identity to access sessions",
+                text = "Connect your YubiKey via NFC or USB",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            
+
+            // NFC instruction icon
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Nfc,
+                    contentDescription = null,
+                    modifier = Modifier.size(24.dp),
+                    tint = MaterialTheme.colorScheme.primary
+                )
+                Text(
+                    text = "Hold YubiKey near device",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
             Spacer(modifier = Modifier.height(16.dp))
-            
+
             Button(
                 onClick = onAuthenticate,
                 modifier = Modifier
-                    .fillMaxWidth(0.6f)
+                    .fillMaxWidth(0.7f)
                     .height(56.dp)
             ) {
-                Text("Authenticate", style = MaterialTheme.typography.titleMedium)
+                Icon(
+                    imageVector = Icons.Default.Nfc,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("Authenticate with YubiKey", style = MaterialTheme.typography.titleMedium)
             }
         }
     }
@@ -1117,7 +1110,9 @@ AndroidManifest.xml:
     <!-- Permissions -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <!-- REMOVED: USE_BIOMETRIC permission - Using YubiKey hardware authentication -->
+    <uses-permission android:name="android.permission.NFC" />
+    <uses-feature android:name="android.hardware.nfc" android:required="false" />
     <uses-permission android:name="android.permission.CAMERA" /> <!-- For QR scanning -->
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
