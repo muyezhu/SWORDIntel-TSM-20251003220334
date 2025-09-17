@@ -1,0 +1,21 @@
+{
+  "factors": {
+    "primary": "YubiKey Hardware Authentication",
+    "secondary": "Zero-Knowledge Session Proofs",
+    "fallback": "Secure PIN/Password"
+  },
+  "security_requirements": {
+    "yubikey_presence_required": true,
+    "yubikey_touch_required": true,
+    "zk_proof_anti_replay": true,
+    "session_timeout": 3600,
+    "max_failed_attempts": 3,
+    "lockout_duration": 900
+  },
+  "biometric_policy": {
+    "biometric_authentication": false,
+    "biometric_storage": false,
+    "biometric_processing": false,
+    "policy_enforcement": "ZERO_TOLERANCE"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "backup_enabled": true,
+  "backup_frequency": "daily",
+  "retention_policy": {
+    "daily": 7,
+    "weekly": 4,
+    "monthly": 12
+  },
+  "encryption_enabled": true,
+  "backup_validation": true,
+  "components_backed_up": [
+    "database",
+    "certificates",
+    "configuration"
+  ]
+}

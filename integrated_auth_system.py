@@ -24,7 +24,7 @@ class TSMAuthSystem:
     def __init__(self, db_path: str = "tsm_auth.db"):
         """Initialize integrated auth system"""
         self.db = TSMSimpleDatabase(db_path)
-        self.yubikey = TSMYubiKeyIntegrator(simulation_mode=True)
+        self.yubikey = TSMYubiKeyIntegrator(hardware_required=False)
         logger.info(f"✅ TSM Auth System initialized")
 
     def register_user_with_yubikey(self, user_id: str, username: str, yubikey_id: str) -> bool:

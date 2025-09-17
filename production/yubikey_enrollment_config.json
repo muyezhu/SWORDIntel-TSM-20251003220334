@@ -1,0 +1,10 @@
+{
+  "max_users": 5,
+  "yubikey_required": true,
+  "enrollment_timeout": 300,
+  "challenge_complexity": "HIGH",
+  "anti_replay_protection": true,
+  "enrollment_audit": true,
+  "device_validation": true,
+  "backup_slots_required": 2
+}
