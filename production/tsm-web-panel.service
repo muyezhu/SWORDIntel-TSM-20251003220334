@@ -1,0 +1,28 @@
+[Unit]
+Description=TSM Localhost-Only Web Panel
+After=network.target
+Wants=network.target
+
+[Service]
+Type=simple
+User=john
+Group=john
+WorkingDirectory=/home/john/TSM/production/web_panel
+Environment=PATH=/usr/bin:/usr/local/bin
+Environment=PYTHONPATH=/home/john/TSM/production/web_panel
+ExecStart=/usr/bin/python3 tsm_localhost_web_panel.py
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+
+# Security settings
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/home/john/TSM/production/web_panel
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

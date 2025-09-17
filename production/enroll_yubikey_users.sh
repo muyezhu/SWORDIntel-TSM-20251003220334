@@ -60,7 +60,7 @@ auth.close()
 # 5-User enrollment automation
 echo "🚀 Starting 5-user enrollment process..."
 
-enroll_user "alice" "yubikey_alice_prod_001"
+enroll_user "john" "yubikey_john_prod_001"
 enroll_user "bob" "yubikey_bob_prod_002"
 enroll_user "charlie" "yubikey_charlie_prod_003"
 enroll_user "diana" "yubikey_diana_prod_004"

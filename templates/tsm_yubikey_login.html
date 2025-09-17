@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TSM YubiKey Authentication</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
+            color: #ffffff; margin: 0; padding: 0; min-height: 100vh;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .login-container {
+            background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 20px;
+            padding: 40px; max-width: 500px; width: 90%; text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+        .security-banner {
+            background: linear-gradient(135deg, #2e7d32 0%, #1b5e20 100%);
+            color: white; padding: 12px; border-radius: 8px; margin-bottom: 30px;
+            font-weight: 600; font-size: 14px;
+        }
+        .yubikey-icon {
+            font-size: 64px; margin-bottom: 20px; opacity: 0.8;
+        }
+        h1 { margin: 0 0 10px 0; font-size: 28px; }
+        .subtitle { opacity: 0.8; margin-bottom: 40px; }
+        .auth-form {
+            background: rgba(0, 0, 0, 0.3); border-radius: 12px;
+            padding: 30px; margin-bottom: 20px;
+        }
+        .input-group { margin-bottom: 20px; text-align: left; }
+        .input-group label {
+            display: block; margin-bottom: 8px; font-weight: 600;
+            color: #FFC107;
+        }
+        .input-group input {
+            width: 100%; padding: 12px; border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px; background: rgba(255, 255, 255, 0.1);
+            color: white; font-size: 16px; box-sizing: border-box;
+        }
+        .input-group input::placeholder { color: rgba(255, 255, 255, 0.5); }
+        .yubikey-button {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white; border: none; padding: 15px 30px; border-radius: 10px;
+            font-size: 18px; font-weight: 600; cursor: pointer; width: 100%;
+            margin-bottom: 15px; transition: all 0.3s ease;
+        }
+        .yubikey-button:hover {
+            transform: translateY(-2px); box-shadow: 0 10px 25px rgba(76, 175, 80, 0.3);
+        }
+        .info-text {
+            background: rgba(33, 150, 243, 0.1); border: 1px solid #2196F3;
+            color: #2196F3; padding: 15px; border-radius: 8px; font-size: 14px;
+        }
+        .localhost-warning {
+            background: rgba(255, 193, 7, 0.1); border: 1px solid #FFC107;
+            color: #FFC107; padding: 12px; border-radius: 8px; margin-top: 20px;
+            font-size: 13px;
+        }
+        .status-message {
+            padding: 15px; border-radius: 8px; margin-bottom: 20px;
+            font-weight: 600; display: none;
+        }
+        .status-success {
+            background: rgba(76, 175, 80, 0.2); border: 1px solid #4CAF50; color: #4CAF50;
+        }
+        .status-error {
+            background: rgba(244, 67, 54, 0.2); border: 1px solid #f44336; color: #f44336;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="security-banner">
+            🔒 LOCALHOST-ONLY ACCESS • YubiKey Authentication Required
+        </div>
+
+        <div class="yubikey-icon">🔑</div>
+        <h1>TSM Authentication</h1>
+        <p class="subtitle">Insert YubiKey and authenticate to access 500-session management</p>
+
+        <div id="statusMessage" class="status-message"></div>
+
+        <div class="auth-form">
+            <div class="input-group">
+                <label for="yubikey_response">YubiKey Response:</label>
+                <input type="text" id="yubikey_response" placeholder="Touch your YubiKey to generate response..." autocomplete="off">
+            </div>
+
+            <div class="input-group">
+                <label for="yubikey_serial">YubiKey Serial (Optional):</label>
+                <input type="text" id="yubikey_serial" placeholder="e.g., 12345678" autocomplete="off">
+            </div>
+
+            <button class="yubikey-button" onclick="authenticateYubiKey()">
+                🔑 Authenticate with YubiKey
+            </button>
+        </div>
+
+        <div class="info-text">
+            <h4>🎯 YubiKey-Only Authentication</h4>
+            <p><strong>No usernames or passwords required.</strong> Your YubiKey device identity is your complete authentication.</p>
+            <p><strong>First login:</strong> Automatically enrolls your YubiKey as a new identity.</p>
+            <p><strong>Additional devices:</strong> Add backup YubiKeys to your existing identity.</p>
+        </div>
+
+        <div class="localhost-warning">
+            ⚠️ <strong>Security Notice:</strong> This interface only accepts connections from localhost (127.0.0.1).
+            Remote database access is encrypted via TLS with client certificates.
+        </div>
+    </div>
+
+    <script>
+        // Validate we're running on localhost
+        if (window.location.hostname !== '127.0.0.1' && window.location.hostname !== 'localhost') {
+            document.body.innerHTML = '<div style="text-align: center; padding: 100px; background: #ff5722; color: white;"><h1>🚫 ACCESS DENIED</h1><p>This interface is only accessible from localhost (127.0.0.1)</p></div>';
+        }
+
+        function showStatus(message, isError = false) {
+            const statusDiv = document.getElementById('statusMessage');
+            statusDiv.textContent = message;
+            statusDiv.className = isError ? 'status-message status-error' : 'status-message status-success';
+            statusDiv.style.display = 'block';
+        }
+
+        function hideStatus() {
+            document.getElementById('statusMessage').style.display = 'none';
+        }
+
+        function authenticateYubiKey() {
+            const yubikey_response = document.getElementById('yubikey_response').value.trim();
+            const yubikey_serial = document.getElementById('yubikey_serial').value.trim();
+
+            if (!yubikey_response) {
+                showStatus('Please touch your YubiKey to generate a response', true);
+                return;
+            }
+
+            hideStatus();
+
+            fetch('/login', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    yubikey_response: yubikey_response,
+                    yubikey_serial: yubikey_serial || null
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    if (data.enrollment_message) {
+                        showStatus(data.enrollment_message + ' Redirecting...', false);
+                    } else {
+                        showStatus('Authentication successful! Redirecting...', false);
+                    }
+
+                    setTimeout(() => {
+                        window.location.href = data.redirect_url;
+                    }, 2000);
+                } else {
+                    showStatus('Authentication failed: ' + data.error, true);
+                }
+            })
+            .catch(error => {
+                showStatus('Authentication error: ' + error.message, true);
+            });
+        }
+
+        // Focus on YubiKey response field
+        document.getElementById('yubikey_response').focus();
+
+        // Submit on Enter key
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                authenticateYubiKey();
+            }
+        });
+
+        console.log('🔑 TSM YubiKey Authentication Ready');
+        console.log('🔒 Localhost-only access enforced');
+        console.log('📡 Remote database: TLS-encrypted connection');
+    </script>
+</body>
+</html>

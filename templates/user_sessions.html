@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TSM Control Panel - {{ user_id }} Sessions</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>👤 {{ user_id }} - Session Management</h1>
+            <p>Manage your Telegram sessions with lock control</p>
+            <a href="/" class="button">← Back to Dashboard</a>
+        </div>
+
+        <div class="card">
+            <h3>📱 Your Telegram Sessions</h3>
+            {% if sessions %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Session Name</th>
+                        <th>Last Accessed</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for session in sessions %}
+                    <tr>
+                        <td>{{ session.session_name }}</td>
+                        <td>{{ session.last_accessed }}</td>
+                        <td>
+                            {% if session.locked %}
+                                {% if session.locked_by == user_id %}
+                                    <span class="status-badge locked-badge">Locked by You</span>
+                                {% else %}
+                                    <span class="status-badge locked-badge">Locked by {{ session.locked_by }}</span>
+                                {% endif %}
+                            {% else %}
+                                <span class="status-badge available-badge">Available</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if session.locked %}
+                                {% if session.can_unlock %}
+                                    <button class="button danger" onclick="unlockSession('{{ session.session_id }}', '{{ user_id }}')">
+                                        Unlock
+                                    </button>
+                                {% else %}
+                                    <span style="color: #999;">Locked by {{ session.locked_by }}</span>
+                                {% endif %}
+                            {% else %}
+                                <button class="button" onclick="lockSession('{{ session.session_id }}', '{{ user_id }}')">
+                                    Lock Session
+                                </button>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p>No Telegram sessions found. Import sessions via Android app.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        function lockSession(sessionId, userId) {
+            const reason = prompt('Lock reason (optional):') || 'Manual lock via web panel';
+
+            fetch('/api/lock_session', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    session_id: sessionId,
+                    user_id: userId,
+                    reason: reason
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Session locked successfully');
+                    location.reload();
+                } else {
+                    alert('Failed to lock session: ' + data.error);
+                }
+            });
+        }
+
+        function unlockSession(sessionId, userId) {
+            fetch('/api/unlock_session', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({session_id: sessionId, user_id: userId})
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Session unlocked successfully');
+                    location.reload();
+                } else {
+                    alert('Failed to unlock session: ' + data.error);
+                }
+            });
+        }
+    </script>
+</body>
+</html>

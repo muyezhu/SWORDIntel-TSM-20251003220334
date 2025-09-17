@@ -1,0 +1,21 @@
+{
+  "authentication": {
+    "method": "yubikey_only",
+    "no_usernames_required": true,
+    "auto_enrollment": true,
+    "backup_keys_allowed": 3,
+    "session_timeout_hours": 8
+  },
+  "security": {
+    "require_touch_for_sensitive_ops": true,
+    "device_verification_strict": true,
+    "certificate_integration": true,
+    "audit_all_operations": true
+  },
+  "database_integration": {
+    "identity_table": "yubikey_identities",
+    "devices_table": "yubikey_devices",
+    "sessions_table": "auth_sessions",
+    "encryption": "client_side_aes256"
+  }
+}

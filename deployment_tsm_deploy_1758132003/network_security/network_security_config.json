@@ -1,0 +1,31 @@
+{
+  "allowed_hosts": [
+    "tsm-db.example.com"
+  ],
+  "blocked_networks": [
+    "10.0.0.0/8",
+    "172.16.0.0/12"
+  ],
+  "tls_requirements": {
+    "min_version": "TLSv1.3",
+    "cipher_suites": [
+      "TLS_AES_256_GCM_SHA384",
+      "TLS_CHACHA20_POLY1305_SHA256"
+    ],
+    "certificate_validation": "strict"
+  },
+  "monitoring": {
+    "rate_limiting": true,
+    "geo_blocking": true,
+    "reputation_checking": true,
+    "real_time_alerts": true
+  },
+  "threat_response": {
+    "auto_block_high_threats": true,
+    "temporary_block_duration": 1800,
+    "alert_thresholds": {
+      "failed_auths": 5,
+      "connections_per_minute": 100
+    }
+  }
+}

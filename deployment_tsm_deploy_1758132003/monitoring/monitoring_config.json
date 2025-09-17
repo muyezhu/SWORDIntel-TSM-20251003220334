@@ -1,0 +1,27 @@
+{
+  "logging": {
+    "log_level": "INFO",
+    "log_rotation": "daily",
+    "retention_days": 90,
+    "log_formats": {
+      "security": "json",
+      "performance": "structured",
+      "audit": "compliance"
+    }
+  },
+  "metrics": {
+    "collection_interval": 60,
+    "performance_monitoring": true,
+    "security_metrics": true,
+    "database_metrics": true
+  },
+  "alerts": {
+    "email_notifications": true,
+    "webhook_alerts": true,
+    "severity_thresholds": {
+      "critical": "immediate",
+      "high": "5_minutes",
+      "medium": "30_minutes"
+    }
+  }
+}

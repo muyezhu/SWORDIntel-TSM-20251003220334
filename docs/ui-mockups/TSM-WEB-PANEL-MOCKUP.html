@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TSM Web Control Panel - MOCKUP</title>
+    <style>
+        /* TSM Web Control Panel - Dark Theme Mockup */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'SF Pro Display', sans-serif;
+            background: #0a0a0a;
+            color: #ffffff;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f1419 100%);
+            border: 1px solid #2d3748;
+            padding: 30px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(45deg, rgba(33, 150, 243, 0.1) 0%, rgba(156, 39, 176, 0.1) 100%);
+            pointer-events: none;
+        }
+
+        .header-content { position: relative; z-index: 1; }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            font-size: 32px;
+            background: linear-gradient(45deg, #2196F3, #21CBF3);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo h1 {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(45deg, #ffffff, #e0e0e0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-badge {
+            background: rgba(33, 150, 243, 0.2);
+            border: 1px solid #2196F3;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-line {
+            font-size: 16px;
+            opacity: 0.9;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #4CAF50;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #1e1e2e 0%, #2d3748 100%);
+            border: 1px solid #4a5568;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(45deg, rgba(255,255,255,0.02) 0%, rgba(255,255,255,0.05) 100%);
+            pointer-events: none;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .stat-number {
+            font-size: 42px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            line-height: 1;
+        }
+
+        .stat-number.total { color: #2196F3; }
+        .stat-number.locked { color: #f44336; }
+        .stat-number.available { color: #4CAF50; }
+        .stat-number.users { color: #9C27B0; }
+
+        .stat-label {
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            opacity: 0.8;
+        }
+
+        .stat-sublabel {
+            font-size: 12px;
+            opacity: 0.6;
+            margin-top: 4px;
+        }
+
+        .main-panel {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border: 1px solid #2d3748;
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .panel-header {
+            background: rgba(33, 150, 243, 0.1);
+            border-bottom: 1px solid #2d3748;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .panel-title {
+            font-size: 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .session-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .session-table th {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 16px 30px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid #2d3748;
+        }
+
+        .session-table td {
+            padding: 16px 30px;
+            border-bottom: 1px solid #2d3748;
+            vertical-align: middle;
+        }
+
+        .session-table tr:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .session-name {
+            font-weight: 500;
+            color: #ffffff;
+        }
+
+        .session-meta {
+            font-size: 13px;
+            color: #a0a0a0;
+            margin-top: 4px;
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-locked {
+            background: rgba(244, 67, 54, 0.2);
+            color: #f44336;
+            border: 1px solid #f44336;
+        }
+
+        .status-available {
+            background: rgba(76, 175, 80, 0.2);
+            color: #4CAF50;
+            border: 1px solid #4CAF50;
+        }
+
+        .status-locked-by-you {
+            background: rgba(255, 193, 7, 0.2);
+            color: #FFC107;
+            border: 1px solid #FFC107;
+        }
+
+        .action-btn {
+            background: #2196F3;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .action-btn:hover {
+            background: #1976D2;
+            transform: translateY(-1px);
+        }
+
+        .action-btn.unlock {
+            background: #f44336;
+        }
+
+        .action-btn.unlock:hover {
+            background: #d32f2f;
+        }
+
+        .action-btn:disabled {
+            background: #424242;
+            color: #888;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .system-actions {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border: 1px solid #2d3748;
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .system-actions h4 {
+            margin-right: 20px;
+            color: #ffffff;
+        }
+
+        .auto-refresh {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(33, 150, 243, 0.9);
+            color: white;
+            padding: 10px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .telegram-account {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .account-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #2196F3, #21CBF3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .account-info h4 {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .account-info p {
+            font-size: 13px;
+            color: #a0a0a0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header with User Identification -->
+        <div class="header">
+            <div class="header-content">
+                <div class="header-top">
+                    <div class="logo">
+                        <span class="logo-icon">🔒</span>
+                        <div>
+                            <h1>TSM Control Panel</h1>
+                        </div>
+                    </div>
+                    <div class="user-info">
+                        <div class="user-badge">
+                            <span>👤</span>
+                            <span><strong>john</strong></span>
+                        </div>
+                        <button class="action-btn" onclick="logout()">🚪 Logout</button>
+                    </div>
+                </div>
+                <div class="status-line">
+                    <div class="status-indicator">
+                        <span class="status-dot"></span>
+                        <span>System Operational</span>
+                    </div>
+                    <span>🕒 2025-09-17 14:30:00</span>
+                    <span>🔐 Authenticated: <strong>john</strong></span>
+                    <span>🌐 Session: Secure HTTPS</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Status Overview -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number total">500</div>
+                <div class="stat-label">Total Sessions</div>
+                <div class="stat-sublabel">Maximum capacity</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number locked">23</div>
+                <div class="stat-label">Active Locks</div>
+                <div class="stat-sublabel">Currently locked</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number available">477</div>
+                <div class="stat-label">Available</div>
+                <div class="stat-sublabel">Ready for locking</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number users">5</div>
+                <div class="stat-label">Active Users</div>
+                <div class="stat-sublabel">With session locks</div>
+            </div>
+        </div>
+
+        <!-- User's Personal Sessions -->
+        <div class="main-panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <span>📱</span>
+                    <span>Your Telegram Sessions (27)</span>
+                </div>
+                <div style="font-size: 13px; opacity: 0.8;">
+                    john's session management • 27/100 sessions used
+                </div>
+            </div>
+            <table class="session-table">
+                <thead>
+                    <tr>
+                        <th>Telegram Account</th>
+                        <th>Last Used</th>
+                        <th>Lock Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            <div class="telegram-account">
+                                <div class="account-avatar">WA</div>
+                                <div class="account-info">
+                                    <h4>Work Account</h4>
+                                    <p>@john_corp • +44 7123 456789</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div>2 hours ago</div>
+                            <div style="font-size: 12px; color: #a0a0a0;">Active conversation</div>
+                        </td>
+                        <td>
+                            <span class="status-badge status-locked-by-you">
+                                🔒 Locked by You
+                            </span>
+                        </td>
+                        <td>
+                            <button class="action-btn unlock" onclick="unlockSession('work_account')">
+                                🔓 Unlock
+                            </button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="telegram-account">
+                                <div class="account-avatar">PA</div>
+                                <div class="account-info">
+                                    <h4>Personal Account</h4>
+                                    <p>@john_personal • +44 7987 654321</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div>15 minutes ago</div>
+                            <div style="font-size: 12px; color: #a0a0a0;">Recently active</div>
+                        </td>
+                        <td>
+                            <span class="status-badge status-available">
+                                ✅ Available
+                            </span>
+                        </td>
+                        <td>
+                            <button class="action-btn" onclick="lockSession('personal_account')">
+                                🔒 Lock
+                            </button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="telegram-account">
+                                <div class="account-avatar">CA</div>
+                                <div class="account-info">
+                                    <h4>Client Account</h4>
+                                    <p>@john_client • +44 7555 123456</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div>1 day ago</div>
+                            <div style="font-size: 12px; color: #a0a0a0;">Idle</div>
+                        </td>
+                        <td>
+                            <span class="status-badge status-locked">
+                                🔒 Locked by bob
+                            </span>
+                        </td>
+                        <td>
+                            <button class="action-btn" disabled>
+                                ⏳ Locked by bob
+                            </button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="telegram-account">
+                                <div class="account-avatar">TA</div>
+                                <div class="account-info">
+                                    <h4>Test Account</h4>
+                                    <p>@john_test • +44 7333 987654</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div>3 days ago</div>
+                            <div style="font-size: 12px; color: #a0a0a0;">Archived</div>
+                        </td>
+                        <td>
+                            <span class="status-badge status-available">
+                                ✅ Available
+                            </span>
+                        </td>
+                        <td>
+                            <button class="action-btn" onclick="lockSession('test_account')">
+                                🔒 Lock
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Global Session Locks Overview -->
+        <div class="main-panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <span>🌐</span>
+                    <span>All Active Session Locks (23)</span>
+                </div>
+                <div style="font-size: 13px; opacity: 0.8;">
+                    Global coordination • Real-time status
+                </div>
+            </div>
+            <table class="session-table">
+                <thead>
+                    <tr>
+                        <th>Session ID</th>
+                        <th>Locked By</th>
+                        <th>Lock Reason</th>
+                        <th>Time Remaining</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            <div style="font-family: monospace; color: #2196F3;">telegram_work_account</div>
+                        </td>
+                        <td>
+                            <div class="user-badge" style="display: inline-flex;">
+                                <span>👤</span>
+                                <span>john</span>
+                            </div>
+                        </td>
+                        <td>Client presentation prep</td>
+                        <td>
+                            <span style="color: #FFC107; font-weight: 600;">42 minutes</span>
+                        </td>
+                        <td>
+                            <span class="status-badge status-locked-by-you">🔒 Your Lock</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div style="font-family: monospace; color: #2196F3;">telegram_corp_support</div>
+                        </td>
+                        <td>
+                            <div class="user-badge" style="display: inline-flex;">
+                                <span>👤</span>
+                                <span>bob</span>
+                            </div>
+                        </td>
+                        <td>Customer service shift</td>
+                        <td>
+                            <span style="color: #4CAF50; font-weight: 600;">1h 18m</span>
+                        </td>
+                        <td>
+                            <span class="status-badge status-locked">🔒 Locked</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div style="font-family: monospace; color: #2196F3;">telegram_dev_testing</div>
+                        </td>
+                        <td>
+                            <div class="user-badge" style="display: inline-flex;">
+                                <span>👤</span>
+                                <span>charlie</span>
+                            </div>
+                        </td>
+                        <td>Development testing</td>
+                        <td>
+                            <span style="color: #f44336; font-weight: 600;">8 minutes</span>
+                        </td>
+                        <td>
+                            <span class="status-badge status-locked">🔒 Expiring Soon</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- System Actions -->
+        <div class="system-actions">
+            <h4>🔧 System Actions</h4>
+            <button class="action-btn" onclick="cleanupExpiredLocks()">
+                🧹 Cleanup Expired Locks
+            </button>
+            <button class="action-btn" onclick="refreshDashboard()">
+                🔄 Refresh Dashboard
+            </button>
+            <button class="action-btn" onclick="exportLockStatus()">
+                📊 Export Status
+            </button>
+            <button class="action-btn" onclick="viewAuditLog()">
+                📋 View Audit Log
+            </button>
+        </div>
+
+        <div class="auto-refresh">
+            🔄 Auto-refresh: 60s
+        </div>
+    </div>
+
+    <script>
+        // Mock JavaScript functions for demonstration
+        function lockSession(sessionId) {
+            const reason = prompt('Lock reason (optional):') || 'Web panel lock';
+            alert(`🔒 Locking session: ${sessionId}\nReason: ${reason}`);
+            // In real implementation: API call to lock session
+        }
+
+        function unlockSession(sessionId) {
+            if (confirm(`Unlock session: ${sessionId}?`)) {
+                alert(`🔓 Session unlocked: ${sessionId}`);
+                // In real implementation: API call to unlock session
+            }
+        }
+
+        function cleanupExpiredLocks() {
+            alert('🧹 Cleaning up expired locks...');
+            // In real implementation: API call to cleanup
+        }
+
+        function refreshDashboard() {
+            location.reload();
+        }
+
+        function exportLockStatus() {
+            alert('📊 Exporting lock status to JSON...');
+            // In real implementation: Download status report
+        }
+
+        function viewAuditLog() {
+            alert('📋 Opening audit log...');
+            // In real implementation: Open audit log viewer
+        }
+
+        function logout() {
+            if (confirm('Logout from TSM Control Panel?')) {
+                alert('🚪 Logging out...');
+                // In real implementation: Logout and redirect to login
+            }
+        }
+
+        // Auto-refresh countdown
+        let refreshCountdown = 60;
+        setInterval(() => {
+            refreshCountdown--;
+            document.querySelector('.auto-refresh').textContent = `🔄 Auto-refresh: ${refreshCountdown}s`;
+            if (refreshCountdown <= 0) {
+                refreshCountdown = 60;
+                // In real implementation: refresh data without page reload
+            }
+        }, 1000);
+
+        // Add subtle animations
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.stat-card, .main-panel');
+            cards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                setTimeout(() => {
+                    card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 100);
+            });
+        });
+    </script>
+</body>
+</html>
