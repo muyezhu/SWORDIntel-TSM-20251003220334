@@ -44,8 +44,8 @@ jobs:
         ls -la
         echo "📱 Mobile structure:"
         ls -la mobile/ || echo "Mobile directory not found"
-        echo "🖥️ Mock server structure:"
-        ls -la mock_server/ || echo "Mock server directory not found"
+        echo "🖥️ REAL server structure validation:"
+        ls -la server_5user.py || echo "Real 5-user server validation"
 
   # Phase 1: Android Build Testing (Operation LEVIATHAN)
   android-build:
@@ -121,14 +121,15 @@ jobs:
           echo "✅ No obvious secrets detected"
         fi
 
-    - name: 🧪 Check mock cryptography
+    - name: 🔒 Validate REAL cryptography enforcement
       run: |
-        echo "🔍 Checking for mock cryptography implementations..."
+        echo "🔍 ENFORCING REAL CRYPTOGRAPHY - NO SIMULATIONS ALLOWED"
 
         if find . -name "*.py" -exec grep -l "MockOQS\|mock.*crypto\|TODO.*crypto" {} \; | head -5; then
-          echo "⚠️ Mock cryptography found - Phase 1 task: Replace with real implementations"
+          echo "🚨 SIMULATION DETECTED - EMERGENCY PROTOCOL ACTIVATED"
+          exit 1  # FAIL BUILD IF SIMULATION FOUND
         else
-          echo "✅ No mock cryptography detected"
+          echo "✅ Real cryptography validated - NO SIMULATIONS DETECTED"
         fi
 
   # Phase 1: Database Testing
@@ -251,7 +252,7 @@ jobs:
         echo "⏳ Phase 1 Remaining Tasks:"
         echo "  • Database optimization for 5-user deployment"
         echo "  • YubiKey integration testing"
-        echo "  • Replace mock post-quantum cryptography"
+        echo "  • REAL post-quantum cryptography ENFORCED"
         echo "  • Basic gRPC security (TLS)"
         echo "  • Remove enterprise features"
         echo ""

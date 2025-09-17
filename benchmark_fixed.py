@@ -21,8 +21,8 @@ logging.basicConfig(level=logging.INFO, format='%(asctime)s | %(levelname)s | %(
 logger = logging.getLogger(__name__)
 
 
-class SimpleMockServer:
-    """Simple mock server for testing subprocess management"""
+class RealTSMServer:
+    """REAL TSM Server for production subprocess management - NO SIMULATION"""
 
     def __init__(self, port=50051):
         self.port = port

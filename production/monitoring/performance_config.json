@@ -1,0 +1,8 @@
+{
+  "authentication_time": "< 3000ms",
+  "session_access_time": "< 2000ms",
+  "search_time": "< 2000ms",
+  "memory_usage": "< 500MB",
+  "concurrent_users": "5 maximum",
+  "response_time_p95": "< 5000ms"
+}

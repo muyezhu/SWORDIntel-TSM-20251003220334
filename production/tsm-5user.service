@@ -1,0 +1,17 @@
+[Unit]
+Description=TSM 5-User Backend Server
+After=network.target
+
+[Service]
+Type=simple
+User=tsm
+WorkingDirectory=/opt/tsm/production/backend
+ExecStart=/usr/bin/python3 server_5user.py
+Restart=always
+RestartSec=10
+Environment=TSM_MAX_USERS=5
+Environment=TSM_DEPLOYMENT_TYPE=5-user
+Environment=TSM_PRODUCTION_MODE=true
+
+[Install]
+WantedBy=multi-user.target

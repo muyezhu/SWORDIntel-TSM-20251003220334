@@ -1,0 +1,11 @@
+{
+  "authentication_method": "YubiKey + Zero-Knowledge",
+  "biometrics_disabled": true,
+  "yubikey_required": true,
+  "zk_proofs_enabled": true,
+  "tls_version": "1.3",
+  "certificate_pinning": true,
+  "post_quantum_crypto": "ECDH-P384 + AES-256-GCM",
+  "anti_replay_protection": true,
+  "max_users": 5
+}

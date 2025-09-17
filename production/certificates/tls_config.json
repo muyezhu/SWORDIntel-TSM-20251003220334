@@ -1,0 +1,25 @@
+{
+  "server": {
+    "cert_file": "test_certs/server.crt",
+    "key_file": "test_certs/server.key",
+    "ca_file": "test_certs/ca.crt",
+    "require_client_auth": true
+  },
+  "clients": {
+    "android": {
+      "cert_file": "test_certs/android.crt",
+      "key_file": "test_certs/android.key",
+      "ca_file": "test_certs/ca.crt"
+    },
+    "ios": {
+      "cert_file": "test_certs/ios.crt",
+      "key_file": "test_certs/ios.key",
+      "ca_file": "test_certs/ca.crt"
+    },
+    "desktop": {
+      "cert_file": "test_certs/desktop.crt",
+      "key_file": "test_certs/desktop.key",
+      "ca_file": "test_certs/ca.crt"
+    }
+  }
+}

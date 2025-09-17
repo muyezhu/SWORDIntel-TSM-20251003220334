@@ -1,0 +1,9 @@
+{
+  "monitoring_enabled": true,
+  "alert_on_failed_auth": true,
+  "max_failed_attempts": 5,
+  "yubikey_monitoring": true,
+  "biometric_detection": true,
+  "tls_certificate_monitoring": true,
+  "cert_expiry_warning_days": 30
+}

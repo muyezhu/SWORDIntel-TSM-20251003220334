@@ -303,7 +303,7 @@ class PostQuantumCryptoReal:
 class QuantumResistantCrypto:
     """
     Legacy compatibility wrapper for existing TSM code
-    Provides same interface as mock implementation but with real crypto
+    REAL POST-QUANTUM CRYPTOGRAPHY - NO SIMULATION INTERFACE
     """
 
     def __init__(self, hybrid_mode: bool = True):

@@ -611,7 +611,7 @@ class TSMServerPresets:
         """TSM gRPC server configuration"""
         return ServerConfig(
             name=name,
-            command=["python", "-m", "mock_server.server"],
+            command=["python", "server_5user.py"],  # REAL 5-USER SERVER
             port=port,
             health_check_type=HealthCheckType.GRPC,
             startup_timeout=30.0,

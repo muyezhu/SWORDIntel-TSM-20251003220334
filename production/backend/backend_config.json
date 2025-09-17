@@ -1,0 +1,14 @@
+{
+  "service_name": "tsm-5user-backend",
+  "server_file": "server_5user.py",
+  "port": 50051,
+  "max_users": 5,
+  "max_sessions_per_user": 20,
+  "deployment_type": "5-user",
+  "security_features": {
+    "yubikey_required": true,
+    "biometrics_disabled": true,
+    "zk_proofs_enabled": true,
+    "tls_enabled": true
+  }
+}

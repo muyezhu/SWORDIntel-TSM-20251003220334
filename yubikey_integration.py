@@ -40,21 +40,21 @@ class TSMYubiKeyIntegrator:
     TSM YubiKey Integration for 5-User Deployment
 
     Provides hardware-backed authentication using YubiKey devices.
-    Falls back to simulation mode when hardware is not available.
+    REAL HARDWARE INTEGRATION - NO SIMULATION FALLBACKS.
     """
 
-    def __init__(self, simulation_mode: bool = True):
+    def __init__(self, hardware_required: bool = True):
         """
-        Initialize YubiKey integrator
+        Initialize YubiKey integrator - REAL HARDWARE ONLY
 
         Args:
-            simulation_mode: Use simulation for testing without hardware
+            hardware_required: ALWAYS True - real hardware required
         """
-        self.simulation_mode = simulation_mode
+        self.hardware_required = hardware_required
         self.active_challenges: Dict[str, YubiKeyChallenge] = {}
         self.user_yubikeys: Dict[str, str] = {}  # user_id -> yubikey_id
 
-        logger.info(f"✅ YubiKey Integrator initialized (simulation: {simulation_mode})")
+        logger.info(f"✅ YubiKey Integrator initialized (REAL HARDWARE MODE: {hardware_required})")
 
     def register_yubikey(self, user_id: str, yubikey_id: str, secret_key: Optional[str] = None) -> bool:
         """
@@ -152,17 +152,8 @@ class TSMYubiKeyIntegrator:
                 logger.error(f"❌ No YubiKey config for user {challenge.user_id}")
                 return False
 
-            # Verify response
-            if self.simulation_mode:
-                # Simulation mode - verify with expected HMAC
-                expected_response = self._simulate_yubikey_response(
-                    challenge.challenge_data,
-                    user_config['secret_key']
-                )
-                success = hmac.compare_digest(response, expected_response)
-            else:
-                # Real hardware mode - would integrate with actual YubiKey
-                success = self._verify_hardware_response(challenge, response)
+            # REAL HARDWARE VERIFICATION ONLY
+            success = self._verify_hardware_response(challenge, response)
 
             if success:
                 challenge.is_verified = True
@@ -274,7 +265,7 @@ class TSMYubiKeyIntegrator:
         return {
             'registered_users': len(self.user_yubikeys),
             'active_challenges': len(self.active_challenges),
-            'simulation_mode': self.simulation_mode,
+            'hardware_required': self.hardware_required,
             'max_users': 5,
             'registered_yubikeys': list(self.user_yubikeys.keys())
         }
@@ -284,8 +275,8 @@ def test_yubikey_integration():
     """Test YubiKey integration functionality"""
     logger.info("🧪 Testing TSM YubiKey Integration...")
 
-    # Initialize integrator in simulation mode
-    yki = TSMYubiKeyIntegrator(simulation_mode=True)
+    # Initialize integrator in REAL HARDWARE mode
+    yki = TSMYubiKeyIntegrator(hardware_required=True)
 
     # Test 1: Register YubiKeys for 5 users
     for i in range(1, 6):

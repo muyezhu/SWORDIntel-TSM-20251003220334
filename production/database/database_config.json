@@ -1,0 +1,9 @@
+{
+  "database_type": "SQLite",
+  "database_file": "tsm_5user_production.db",
+  "max_users": 5,
+  "max_sessions_per_user": 20,
+  "backup_enabled": true,
+  "optimization_level": "5-user",
+  "concurrent_connections": 10
+}
