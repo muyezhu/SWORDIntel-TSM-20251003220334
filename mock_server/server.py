@@ -1,3 +1,4 @@
+from storage_simple import TSMSimpleStorage
 import grpc
 from concurrent import futures
 import time
@@ -15,8 +16,8 @@ from identity.hardware_rooted_srp import HardwareRootedSRP
 from zk_session_proof import ZKSessionProof
 from zkp_utils import serialize_point, deserialize_point
 import json
-from storage.factory import StorageFactory
-from replication import ReplicationManager
+# REMOVED: from storage.factory import StorageFactory
+# REMOVED: from replication import ReplicationManager
 
 class TSMService(TSMService_pb2_grpc.TSMServiceServicer):
     """

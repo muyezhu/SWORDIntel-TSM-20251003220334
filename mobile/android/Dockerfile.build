@@ -1,14 +1,31 @@
-FROM openjdk:11-jdk
+FROM openjdk:17-jdk-slim
 
-# Install Android SDK
-RUN mkdir -p /android-sdk && \
-    wget https://dl.google.com/android/repository/commandlinetools-linux-latest.zip && \
-    unzip -d /android-sdk commandlinetools-linux-latest.zip
+# Install necessary packages including unzip
+RUN apt-get update && \
+    apt-get install -y wget unzip && \
+    rm -rf /var/lib/apt/lists/*
+
+# Create android-sdk directory
+RUN mkdir -p /android-sdk
+
+# Download Android command line tools with retry logic
+RUN for i in 1 2 3 4 5; do \
+        wget -O commandlinetools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip && \
+        break || sleep 10; \
+    done && \
+    unzip commandlinetools.zip -d /android-sdk && \
+    rm commandlinetools.zip && \
+    mkdir -p /android-sdk/cmdline-tools/latest && \
+    mv /android-sdk/cmdline-tools/* /android-sdk/cmdline-tools/latest/ 2>/dev/null || true
 
 # Set environment variables
 ENV ANDROID_SDK_ROOT=/android-sdk
-ENV PATH=$PATH:$ANDROID_SDK_ROOT/cmdline-tools/latest/bin
+ENV ANDROID_HOME=/android-sdk
+ENV PATH=$PATH:$ANDROID_SDK_ROOT/cmdline-tools/latest/bin:$ANDROID_SDK_ROOT/platform-tools
 
-# Install build tools
+# Accept licenses and install build tools
 RUN yes | sdkmanager --licenses && \
-    sdkmanager "platform-tools" "platforms;android-33" "build-tools;33.0.0"
+    sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
+# Set working directory
+WORKDIR /workspace
