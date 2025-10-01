@@ -142,6 +142,7 @@ class SessionMetadata:
     compression_ratio: float = 1.0
     notes: str = ""
     tags: List[str] = field(default_factory=list)
+    reported_status: Optional[Dict[str, Any]] = None
     
     def to_dict(self) -> Dict[str, Any]:
         data = asdict(self)
@@ -268,7 +269,8 @@ class SessionDatabase:
                     encrypted BOOLEAN,
                     compression_ratio REAL,
                     notes TEXT,
-                    tags TEXT
+                    tags TEXT,
+                    reported_status TEXT
                 )
             """)
             
@@ -308,8 +310,8 @@ class SessionDatabase:
             conn.execute("""
                 INSERT OR REPLACE INTO sessions 
                 (name, path, created, last_accessed, size_bytes, file_count, 
-                 hash_digest, encrypted, compression_ratio, notes, tags)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                 hash_digest, encrypted, compression_ratio, notes, tags, reported_status)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, (
                 metadata.name,
                 str(metadata.path),
@@ -321,7 +323,8 @@ class SessionDatabase:
                 metadata.encrypted,
                 metadata.compression_ratio,
                 metadata.notes,
-                json.dumps(metadata.tags)
+                json.dumps(metadata.tags),
+                json.dumps(metadata.reported_status) if metadata.reported_status else None
             ))
     
     def get_session(self, name: str) -> Optional[SessionMetadata]:
@@ -342,7 +345,8 @@ class SessionDatabase:
                     encrypted=bool(row['encrypted']),
                     compression_ratio=row['compression_ratio'] or 1.0,
                     notes=row['notes'] or "",
-                    tags=json.loads(row['tags']) if row['tags'] else []
+                    tags=json.loads(row['tags']) if row['tags'] else [],
+                    reported_status=json.loads(row['reported_status']) if row['reported_status'] else None
                 )
         return None
     
@@ -786,6 +790,41 @@ class TelegramSessionManager:
             log.error(f"Import failed: {e}")
             return False
     
+    def report_sessions(self, session_names: List[str], reason: str, reporter: str) -> bool:
+        """Report one or more sessions for administrative review."""
+        log.info(f"Reporting {len(session_names)} sessions by '{reporter}' for reason: {reason}")
+
+        report_data = {
+            "reason": reason,
+            "reporter": reporter,
+            "timestamp": datetime.now(timezone.utc).isoformat()
+        }
+
+        sessions_updated = 0
+        for session_name in session_names:
+            metadata = self.db.get_session(session_name)
+            if not metadata:
+                log.error(f"Session '{session_name}' not found for reporting.")
+                continue
+
+            metadata.reported_status = report_data
+            self.db.add_session(metadata)
+            sessions_updated += 1
+
+            self.db.log_operation(
+                "report_session",
+                "success",
+                0,
+                f"Reported by {reporter}: {reason}"
+            )
+
+        if sessions_updated > 0:
+            log.info(f"Successfully reported {sessions_updated} sessions.")
+            return True
+        else:
+            log.error("No sessions were reported.")
+            return False
+
     def _cleanup_old_backups(self) -> None:
         """Remove old backups based on configuration."""
         max_backups = self.config.get('max_backups', 10)
@@ -827,18 +866,21 @@ def display_sessions(sessions: List[SessionMetadata]) -> None:
     table = Table(title="Available Sessions", show_lines=True)
     table.add_column("#", style="cyan", width=3)
     table.add_column("Name", style="green")
+    table.add_column("Status", style="red")
     table.add_column("Created", style="yellow")
     table.add_column("Size", style="blue")
     table.add_column("Files", style="magenta")
     table.add_column("Notes", style="white")
-    
+
     for idx, session in enumerate(sessions, 1):
         size_mb = session.size_bytes / (1024 * 1024)
         created = session.created.strftime("%Y-%m-%d %H:%M")
+        status = "Reported" if session.reported_status else "OK"
         
         table.add_row(
             str(idx),
             session.name,
+            status,
             created,
             f"{size_mb:.1f} MB",
             str(session.file_count),
@@ -910,6 +952,12 @@ def main(argv: List[str] | None = None) -> None:
     import_parser = subparsers.add_parser('import', help='Import session from archive')
     import_parser.add_argument('archive', type=Path, help='Archive to import')
     import_parser.add_argument('--name', help='Custom name for imported session')
+
+    # Report session
+    report_parser = subparsers.add_parser('report', help='Report one or more sessions')
+    report_parser.add_argument('sessions', nargs='+', help='Session names or numbers to report')
+    report_parser.add_argument('--reason', required=True, help='Reason for reporting')
+    report_parser.add_argument('--reporter', required=True, help='Name of the person reporting')
 
     # AI Security Analysis
     ai_parser = subparsers.add_parser('analyze', help='Analyze a session with AI')
@@ -992,6 +1040,24 @@ def main(argv: List[str] | None = None) -> None:
         elif args.command == 'import':
             if manager.import_session(args.archive, args.name):
                 console.print(f"[green]✓ Session imported successfully[/green]")
+            else:
+                sys.exit(1)
+
+        elif args.command == 'report':
+            sessions = manager.find_sessions()
+            session_names = []
+            for s_in in args.sessions:
+                if s_in.isdigit():
+                    idx = int(s_in) - 1
+                    if 0 <= idx < len(sessions):
+                        session_names.append(sessions[idx].name)
+                    else:
+                        log.error(f"Invalid session number: {s_in}")
+                else:
+                    session_names.append(s_in)
+
+            if manager.report_sessions(session_names, args.reason, args.reporter):
+                console.print(f"[green]✓ Sessions reported successfully[/green]")
             else:
                 sys.exit(1)
 
