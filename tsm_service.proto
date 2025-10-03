@@ -1,0 +1,820 @@
+// TSM v3.0+ Protocol Buffers Schema Definition
+// Defines the complete proto3 schema for TSMService
+// GHOST Protocol: SHADOW
+// Priority: MEDIUM
+
+syntax = "proto3";
+
+package tsm.v3;
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/duration.proto";
+import "google/protobuf/any.proto";
+import "google/protobuf/empty.proto";
+
+option go_package = "github.com/tsm/v3/proto;tsmpb";
+option java_package = "com.tsm.v3.proto";
+option java_multiple_files = true;
+option csharp_namespace = "TSM.V3.Proto";
+option objc_class_prefix = "TSM";
+
+// ============================================================================
+// Core Service Definition
+// ============================================================================
+
+// Main TSM service for session management
+service TSMService {
+  // Session Management
+  rpc ListSessions(ListSessionsRequest) returns (ListSessionsResponse);
+  rpc GetSession(GetSessionRequest) returns (Session);
+  rpc CreateSession(CreateSessionRequest) returns (Session);
+  rpc UpdateSession(UpdateSessionRequest) returns (Session);
+  rpc DeleteSession(DeleteSessionRequest) returns (google.protobuf.Empty);
+  rpc SwitchSession(SwitchRequest) returns (SwitchResponse);
+  
+  // Session Operations
+  rpc ExportSession(ExportSessionRequest) returns (ExportSessionResponse);
+  rpc ImportSession(ImportSessionRequest) returns (Session);
+  rpc CloneSession(CloneSessionRequest) returns (Session);
+  rpc MergeSession(MergeSessionRequest) returns (Session);
+  
+  // Security Operations
+  rpc AuthenticateSession(AuthenticateRequest) returns (AuthenticateResponse);
+  rpc RefreshToken(RefreshTokenRequest) returns (TokenResponse);
+  rpc RevokeSession(RevokeSessionRequest) returns (google.protobuf.Empty);
+  rpc GetSessionSecurity(GetSessionSecurityRequest) returns (SessionSecurity);
+  
+  // P2P Sync Operations
+  rpc InitiateSync(InitiateSyncRequest) returns (stream SyncUpdate);
+  rpc AcceptSync(AcceptSyncRequest) returns (SyncResponse);
+  rpc GetSyncStatus(GetSyncStatusRequest) returns (SyncStatus);
+  rpc CancelSync(CancelSyncRequest) returns (google.protobuf.Empty);
+  
+  // Backup and Recovery
+  rpc CreateBackup(CreateBackupRequest) returns (BackupResponse);
+  rpc RestoreBackup(RestoreBackupRequest) returns (RestoreResponse);
+  rpc ListBackups(ListBackupsRequest) returns (ListBackupsResponse);
+  rpc DeleteBackup(DeleteBackupRequest) returns (google.protobuf.Empty);
+  
+  // Security AI Operations
+  rpc AnalyzeSession(AnalyzeSessionRequest) returns (SecurityAnalysis);
+  rpc GetThreatReport(GetThreatReportRequest) returns (ThreatReport);
+  rpc UpdateSecurityModel(UpdateSecurityModelRequest) returns (ModelUpdateResponse);
+  
+  // Remote Security Controls
+  rpc PanicWipe(PanicWipeRequest) returns (PanicWipeResponse);
+  rpc SetDeadManSwitch(DeadManSwitchRequest) returns (DeadManSwitchResponse);
+  rpc CheckIn(CheckInRequest) returns (google.protobuf.Empty);
+  
+  // QR Code Transfer
+  rpc GenerateTransferCode(GenerateTransferCodeRequest) returns (TransferCode);
+  rpc ProcessTransferCode(ProcessTransferCodeRequest) returns (Session);
+  
+  // Session Virtualization
+  rpc CreateVirtualSession(CreateVirtualSessionRequest) returns (VirtualSession);
+  rpc ListVirtualSessions(ListVirtualSessionsRequest) returns (ListVirtualSessionsResponse);
+  rpc DestroyVirtualSession(DestroyVirtualSessionRequest) returns (google.protobuf.Empty);
+  
+  // Monitoring and Health
+  rpc GetHealth(google.protobuf.Empty) returns (HealthStatus);
+  rpc GetMetrics(GetMetricsRequest) returns (Metrics);
+  rpc StreamEvents(StreamEventsRequest) returns (stream Event);
+}
+
+// ============================================================================
+// Core Message Types
+// ============================================================================
+
+// Session represents a Telegram session
+message Session {
+  string id = 1;
+  string user_id = 2;
+  string phone_number = 3;
+  string session_name = 4;
+  
+  SessionState state = 5;
+  SessionType type = 6;
+  
+  google.protobuf.Timestamp created_at = 7;
+  google.protobuf.Timestamp last_accessed = 8;
+  google.protobuf.Timestamp expires_at = 9;
+  
+  bytes session_data = 10;  // Encrypted session data
+  
+  map<string, string> metadata = 11;
+  repeated string tags = 12;
+  
+  DeviceInfo device = 13;
+  LocationInfo location = 14;
+  
+  SecurityInfo security = 15;
+  SyncInfo sync = 16;
+  
+  bool is_primary = 17;
+  bool is_virtual = 18;
+  string parent_session_id = 19;
+}
+
+// Session state enumeration
+enum SessionState {
+  SESSION_STATE_UNSPECIFIED = 0;
+  SESSION_STATE_ACTIVE = 1;
+  SESSION_STATE_INACTIVE = 2;
+  SESSION_STATE_SUSPENDED = 3;
+  SESSION_STATE_EXPIRED = 4;
+  SESSION_STATE_REVOKED = 5;
+  SESSION_STATE_LOCKED = 6;
+}
+
+// Session type enumeration
+enum SessionType {
+  SESSION_TYPE_UNSPECIFIED = 0;
+  SESSION_TYPE_MOBILE = 1;
+  SESSION_TYPE_DESKTOP = 2;
+  SESSION_TYPE_WEB = 3;
+  SESSION_TYPE_BOT = 4;
+  SESSION_TYPE_VIRTUAL = 5;
+  SESSION_TYPE_BACKUP = 6;
+}
+
+// Device information
+message DeviceInfo {
+  string device_id = 1;
+  string device_name = 2;
+  string device_type = 3;
+  string os_name = 4;
+  string os_version = 5;
+  string app_version = 6;
+  string fingerprint = 7;
+  bool is_trusted = 8;
+  google.protobuf.Timestamp first_seen = 9;
+}
+
+// Location information
+message LocationInfo {
+  string ip_address = 1;
+  string country = 2;
+  string region = 3;
+  string city = 4;
+  double latitude = 5;
+  double longitude = 6;
+  string timezone = 7;
+  string isp = 8;
+}
+
+// Security information
+message SecurityInfo {
+  EncryptionType encryption = 1;
+  bool two_factor_enabled = 2;
+  bool biometric_enabled = 3;
+  int32 auth_failures = 4;
+  google.protobuf.Timestamp last_auth = 5;
+  repeated string permissions = 6;
+  ThreatLevel threat_level = 7;
+  double anomaly_score = 8;
+}
+
+// Sync information
+message SyncInfo {
+  bool sync_enabled = 1;
+  SyncMode sync_mode = 2;
+  google.protobuf.Timestamp last_sync = 3;
+  repeated string synced_devices = 4;
+  int64 sync_version = 5;
+  bytes sync_hash = 6;
+}
+
+// Encryption type enumeration
+enum EncryptionType {
+  ENCRYPTION_TYPE_UNSPECIFIED = 0;
+  ENCRYPTION_TYPE_AES_256_GCM = 1;
+  ENCRYPTION_TYPE_CHACHA20_POLY1305 = 2;
+  ENCRYPTION_TYPE_PQC_HYBRID = 3;
+  ENCRYPTION_TYPE_XCHACHA20_POLY1305 = 4;
+}
+
+// Sync mode enumeration
+enum SyncMode {
+  SYNC_MODE_UNSPECIFIED = 0;
+  SYNC_MODE_MANUAL = 1;
+  SYNC_MODE_AUTOMATIC = 2;
+  SYNC_MODE_REALTIME = 3;
+  SYNC_MODE_P2P = 4;
+}
+
+// Threat level enumeration
+enum ThreatLevel {
+  THREAT_LEVEL_UNSPECIFIED = 0;
+  THREAT_LEVEL_SAFE = 1;
+  THREAT_LEVEL_LOW = 2;
+  THREAT_LEVEL_MEDIUM = 3;
+  THREAT_LEVEL_HIGH = 4;
+  THREAT_LEVEL_CRITICAL = 5;
+}
+
+// ============================================================================
+// Request/Response Messages
+// ============================================================================
+
+// Session Management
+message ListSessionsRequest {
+  string user_id = 1;
+  repeated SessionState states = 2;
+  repeated SessionType types = 3;
+  int32 page_size = 4;
+  string page_token = 5;
+  string filter = 6;
+  string order_by = 7;
+}
+
+message ListSessionsResponse {
+  repeated Session sessions = 1;
+  string next_page_token = 2;
+  int32 total_count = 3;
+}
+
+message GetSessionRequest {
+  string session_id = 1;
+}
+
+message CreateSessionRequest {
+  Session session = 1;
+  bool import_contacts = 2;
+  bool sync_messages = 3;
+}
+
+message UpdateSessionRequest {
+  Session session = 1;
+  google.protobuf.FieldMask update_mask = 2;
+}
+
+message DeleteSessionRequest {
+  string session_id = 1;
+  bool wipe_data = 2;
+}
+
+// Session Switching
+message SwitchRequest {
+  string from_session_id = 1;
+  string to_session_id = 2;
+  bool preserve_state = 3;
+}
+
+message SwitchResponse {
+  bool success = 1;
+  Session active_session = 2;
+  google.protobuf.Duration switch_time = 3;
+}
+
+// Session Export/Import
+message ExportSessionRequest {
+  string session_id = 1;
+  ExportFormat format = 2;
+  bool include_messages = 3;
+  bool include_media = 4;
+  EncryptionType encryption = 5;
+  string password = 6;
+}
+
+message ExportSessionResponse {
+  bytes exported_data = 1;
+  string checksum = 2;
+  int64 size_bytes = 3;
+  ExportFormat format = 4;
+}
+
+message ImportSessionRequest {
+  bytes session_data = 1;
+  ExportFormat format = 2;
+  string password = 3;
+  bool merge_existing = 4;
+}
+
+enum ExportFormat {
+  EXPORT_FORMAT_UNSPECIFIED = 0;
+  EXPORT_FORMAT_BINARY = 1;
+  EXPORT_FORMAT_JSON = 2;
+  EXPORT_FORMAT_PROTOBUF = 3;
+  EXPORT_FORMAT_ENCRYPTED = 4;
+}
+
+// Session Cloning and Merging
+message CloneSessionRequest {
+  string source_session_id = 1;
+  string new_session_name = 2;
+  bool include_messages = 3;
+  bool include_contacts = 4;
+}
+
+message MergeSessionRequest {
+  string primary_session_id = 1;
+  repeated string secondary_session_ids = 2;
+  MergeStrategy strategy = 3;
+}
+
+enum MergeStrategy {
+  MERGE_STRATEGY_UNSPECIFIED = 0;
+  MERGE_STRATEGY_NEWEST_WINS = 1;
+  MERGE_STRATEGY_OLDEST_WINS = 2;
+  MERGE_STRATEGY_PRIMARY_WINS = 3;
+  MERGE_STRATEGY_MANUAL = 4;
+}
+
+// Authentication
+message AuthenticateRequest {
+  string session_id = 1;
+  oneof auth_method {
+    PasswordAuth password = 2;
+    BiometricAuth biometric = 3;
+    TwoFactorAuth two_factor = 4;
+    TokenAuth token = 5;
+  }
+}
+
+message PasswordAuth {
+  string password = 1;
+}
+
+message BiometricAuth {
+  bytes biometric_data = 1;
+  string biometric_type = 2;
+}
+
+message TwoFactorAuth {
+  string code = 1;
+  string method = 2;  // sms, totp, email
+}
+
+message TokenAuth {
+  string token = 1;
+  string token_type = 2;  // bearer, api_key
+}
+
+message AuthenticateResponse {
+  bool authenticated = 1;
+  string access_token = 2;
+  string refresh_token = 3;
+  google.protobuf.Timestamp expires_at = 4;
+  repeated string permissions = 5;
+}
+
+message RefreshTokenRequest {
+  string refresh_token = 1;
+}
+
+message TokenResponse {
+  string access_token = 1;
+  string refresh_token = 2;
+  google.protobuf.Timestamp expires_at = 3;
+}
+
+message RevokeSessionRequest {
+  string session_id = 1;
+  string reason = 2;
+}
+
+message GetSessionSecurityRequest {
+  string session_id = 1;
+}
+
+message SessionSecurity {
+  string session_id = 1;
+  SecurityInfo security = 2;
+  repeated SecurityEvent recent_events = 3;
+  map<string, string> security_settings = 4;
+}
+
+message SecurityEvent {
+  string event_id = 1;
+  string event_type = 2;
+  google.protobuf.Timestamp timestamp = 3;
+  string description = 4;
+  ThreatLevel severity = 5;
+  map<string, string> details = 6;
+}
+
+// P2P Sync
+message InitiateSyncRequest {
+  string session_id = 1;
+  repeated string target_device_ids = 2;
+  SyncMode mode = 3;
+  SyncOptions options = 4;
+}
+
+message SyncOptions {
+  bool sync_messages = 1;
+  bool sync_contacts = 2;
+  bool sync_media = 3;
+  bool sync_settings = 4;
+  google.protobuf.Timestamp since = 5;
+  int32 max_items = 6;
+}
+
+message SyncUpdate {
+  string sync_id = 1;
+  SyncState state = 2;
+  int64 items_synced = 3;
+  int64 total_items = 4;
+  double progress = 5;
+  string current_operation = 6;
+  google.protobuf.Timestamp timestamp = 7;
+}
+
+enum SyncState {
+  SYNC_STATE_UNSPECIFIED = 0;
+  SYNC_STATE_INITIATING = 1;
+  SYNC_STATE_CONNECTING = 2;
+  SYNC_STATE_AUTHENTICATING = 3;
+  SYNC_STATE_SYNCING = 4;
+  SYNC_STATE_COMPLETED = 5;
+  SYNC_STATE_FAILED = 6;
+  SYNC_STATE_CANCELLED = 7;
+}
+
+message AcceptSyncRequest {
+  string sync_request_id = 1;
+  bool accept = 2;
+}
+
+message SyncResponse {
+  string sync_id = 1;
+  bool accepted = 2;
+  string message = 3;
+}
+
+message GetSyncStatusRequest {
+  string sync_id = 1;
+}
+
+message SyncStatus {
+  string sync_id = 1;
+  SyncState state = 2;
+  repeated SyncUpdate updates = 3;
+  google.protobuf.Timestamp started_at = 4;
+  google.protobuf.Timestamp completed_at = 5;
+  map<string, string> statistics = 6;
+}
+
+message CancelSyncRequest {
+  string sync_id = 1;
+  string reason = 2;
+}
+
+// Backup and Recovery
+message CreateBackupRequest {
+  string session_id = 1;
+  BackupOptions options = 2;
+}
+
+message BackupOptions {
+  bool include_messages = 1;
+  bool include_media = 2;
+  bool include_contacts = 3;
+  bool include_settings = 4;
+  EncryptionType encryption = 5;
+  string password = 6;
+  repeated string exclude_patterns = 7;
+}
+
+message BackupResponse {
+  string backup_id = 1;
+  string session_id = 2;
+  int64 size_bytes = 3;
+  string checksum = 4;
+  google.protobuf.Timestamp created_at = 5;
+  string storage_location = 6;
+}
+
+message RestoreBackupRequest {
+  string backup_id = 1;
+  string target_session_id = 2;
+  RestoreOptions options = 3;
+}
+
+message RestoreOptions {
+  bool overwrite_existing = 1;
+  bool merge_data = 2;
+  string password = 3;
+  repeated string include_patterns = 4;
+}
+
+message RestoreResponse {
+  bool success = 1;
+  Session restored_session = 2;
+  int64 items_restored = 3;
+  repeated string warnings = 4;
+}
+
+message ListBackupsRequest {
+  string session_id = 1;
+  int32 page_size = 2;
+  string page_token = 3;
+}
+
+message ListBackupsResponse {
+  repeated Backup backups = 1;
+  string next_page_token = 2;
+}
+
+message Backup {
+  string backup_id = 1;
+  string session_id = 2;
+  google.protobuf.Timestamp created_at = 3;
+  int64 size_bytes = 4;
+  BackupStatus status = 5;
+  map<string, string> metadata = 6;
+}
+
+enum BackupStatus {
+  BACKUP_STATUS_UNSPECIFIED = 0;
+  BACKUP_STATUS_PENDING = 1;
+  BACKUP_STATUS_IN_PROGRESS = 2;
+  BACKUP_STATUS_COMPLETED = 3;
+  BACKUP_STATUS_FAILED = 4;
+  BACKUP_STATUS_CORRUPTED = 5;
+}
+
+message DeleteBackupRequest {
+  string backup_id = 1;
+}
+
+// Security AI
+message AnalyzeSessionRequest {
+  string session_id = 1;
+  AnalysisOptions options = 2;
+}
+
+message AnalysisOptions {
+  bool deep_scan = 1;
+  repeated string focus_areas = 2;
+  int32 history_days = 3;
+}
+
+message SecurityAnalysis {
+  string session_id = 1;
+  ThreatLevel threat_level = 2;
+  double anomaly_score = 3;
+  repeated AnomalyDetection anomalies = 4;
+  repeated string recommendations = 5;
+  double confidence = 6;
+}
+
+message AnomalyDetection {
+  string anomaly_id = 1;
+  string anomaly_type = 2;
+  string description = 3;
+  double severity = 4;
+  google.protobuf.Timestamp detected_at = 5;
+  map<string, string> details = 6;
+}
+
+message GetThreatReportRequest {
+  string session_id = 1;
+  google.protobuf.Timestamp start_time = 2;
+  google.protobuf.Timestamp end_time = 3;
+}
+
+message ThreatReport {
+  string report_id = 1;
+  string session_id = 2;
+  google.protobuf.Timestamp generated_at = 3;
+  repeated ThreatIndicator indicators = 4;
+  map<string, int64> statistics = 5;
+  string summary = 6;
+}
+
+message ThreatIndicator {
+  string indicator_id = 1;
+  string indicator_type = 2;
+  string value = 3;
+  ThreatLevel severity = 4;
+  google.protobuf.Timestamp first_seen = 5;
+  google.protobuf.Timestamp last_seen = 6;
+  int32 occurrence_count = 7;
+}
+
+message UpdateSecurityModelRequest {
+  repeated TrainingData training_samples = 1;
+  ModelUpdateOptions options = 2;
+}
+
+message TrainingData {
+  string session_id = 1;
+  map<string, double> features = 2;
+  bool is_anomaly = 3;
+  string label = 4;
+}
+
+message ModelUpdateOptions {
+  bool incremental = 1;
+  double learning_rate = 2;
+  int32 epochs = 3;
+}
+
+message ModelUpdateResponse {
+  bool success = 1;
+  string model_version = 2;
+  double accuracy = 3;
+  map<string, double> metrics = 4;
+}
+
+// Remote Security Controls
+message PanicWipeRequest {
+  string auth_token = 1;
+  repeated string target_session_ids = 2;
+  WipeLevel wipe_level = 3;
+}
+
+enum WipeLevel {
+  WIPE_LEVEL_UNSPECIFIED = 0;
+  WIPE_LEVEL_SOFT = 1;     // Logout only
+  WIPE_LEVEL_STANDARD = 2;  // Delete session data
+  WIPE_LEVEL_SECURE = 3;    // Multi-pass overwrite
+  WIPE_LEVEL_MILITARY = 4;  // DoD 5220.22-M
+}
+
+message PanicWipeResponse {
+  bool success = 1;
+  repeated WipeResult wipe_results = 2;
+  google.protobuf.Timestamp completed_at = 3;
+}
+
+message WipeResult {
+  string session_id = 1;
+  bool success = 2;
+  string error = 3;
+  int64 bytes_wiped = 4;
+}
+
+message DeadManSwitchRequest {
+  string session_id = 1;
+  DeadManConfig config = 2;
+  DeadManAction action = 3;
+}
+
+message DeadManConfig {
+  google.protobuf.Duration check_interval = 1;
+  google.protobuf.Duration grace_period = 2;
+  WipeLevel wipe_level = 3;
+  repeated string notify_contacts = 4;
+}
+
+enum DeadManAction {
+  DEAD_MAN_ACTION_UNSPECIFIED = 0;
+  DEAD_MAN_ACTION_ARM = 1;
+  DEAD_MAN_ACTION_DISARM = 2;
+  DEAD_MAN_ACTION_STATUS = 3;
+}
+
+message DeadManSwitchResponse {
+  bool success = 1;
+  DeadManStatus status = 2;
+}
+
+message DeadManStatus {
+  bool armed = 1;
+  google.protobuf.Timestamp last_checkin = 2;
+  google.protobuf.Timestamp next_deadline = 3;
+  DeadManConfig config = 4;
+}
+
+message CheckInRequest {
+  string session_id = 1;
+  string verification_code = 2;
+}
+
+// QR Code Transfer
+message GenerateTransferCodeRequest {
+  string session_id = 1;
+  TransferOptions options = 2;
+}
+
+message TransferOptions {
+  google.protobuf.Duration expiry = 1;
+  bool one_time_use = 2;
+  bool require_confirmation = 3;
+  EncryptionType encryption = 4;
+}
+
+message TransferCode {
+  string code_id = 1;
+  bytes qr_data = 2;
+  string transfer_url = 3;
+  google.protobuf.Timestamp expires_at = 4;
+}
+
+message ProcessTransferCodeRequest {
+  bytes qr_data = 1;
+  string device_id = 2;
+}
+
+// Session Virtualization
+message CreateVirtualSessionRequest {
+  string base_session_id = 1;
+  VirtualSessionConfig config = 2;
+}
+
+message VirtualSessionConfig {
+  string container_image = 1;
+  map<string, string> environment = 2;
+  ResourceLimits limits = 3;
+  repeated string capabilities = 4;
+  bool read_only = 5;
+}
+
+message ResourceLimits {
+  int64 memory_mb = 1;
+  double cpu_cores = 2;
+  int64 disk_mb = 3;
+  int32 max_processes = 4;
+}
+
+message VirtualSession {
+  string virtual_id = 1;
+  string base_session_id = 2;
+  string container_id = 3;
+  VirtualSessionState state = 4;
+  google.protobuf.Timestamp created_at = 5;
+  VirtualSessionConfig config = 6;
+}
+
+enum VirtualSessionState {
+  VIRTUAL_SESSION_STATE_UNSPECIFIED = 0;
+  VIRTUAL_SESSION_STATE_CREATING = 1;
+  VIRTUAL_SESSION_STATE_RUNNING = 2;
+  VIRTUAL_SESSION_STATE_PAUSED = 3;
+  VIRTUAL_SESSION_STATE_STOPPED = 4;
+  VIRTUAL_SESSION_STATE_ERROR = 5;
+}
+
+message ListVirtualSessionsRequest {
+  string base_session_id = 1;
+  int32 page_size = 2;
+  string page_token = 3;
+}
+
+message ListVirtualSessionsResponse {
+  repeated VirtualSession sessions = 1;
+  string next_page_token = 2;
+}
+
+message DestroyVirtualSessionRequest {
+  string virtual_id = 1;
+  bool force = 2;
+}
+
+// Monitoring and Health
+message HealthStatus {
+  ServiceHealth overall = 1;
+  map<string, ServiceHealth> components = 2;
+  google.protobuf.Timestamp checked_at = 3;
+}
+
+enum ServiceHealth {
+  SERVICE_HEALTH_UNSPECIFIED = 0;
+  SERVICE_HEALTH_HEALTHY = 1;
+  SERVICE_HEALTH_DEGRADED = 2;
+  SERVICE_HEALTH_UNHEALTHY = 3;
+}
+
+message GetMetricsRequest {
+  repeated string metric_names = 1;
+  google.protobuf.Timestamp start_time = 2;
+  google.protobuf.Timestamp end_time = 3;
+}
+
+message Metrics {
+  map<string, MetricValue> metrics = 1;
+  google.protobuf.Timestamp timestamp = 2;
+}
+
+message MetricValue {
+  oneof value {
+    int64 int_value = 1;
+    double double_value = 2;
+    string string_value = 3;
+    bool bool_value = 4;
+  }
+  map<string, string> labels = 5;
+}
+
+message StreamEventsRequest {
+  repeated string event_types = 1;
+  repeated string session_ids = 2;
+}
+
+message Event {
+  string event_id = 1;
+  string event_type = 2;
+  google.protobuf.Timestamp timestamp = 3;
+  string session_id = 4;
+  google.protobuf.Any payload = 5;
+  map<string, string> metadata = 6;
+}
+
+// ============================================================================
+// Field Mask for partial updates (imported from google.protobuf)
+// ============================================================================
+message FieldMask {
+  repeated string paths = 1;
+}
