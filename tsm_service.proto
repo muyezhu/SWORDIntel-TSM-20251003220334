@@ -1,0 +1,122 @@
+syntax = "proto3";
+
+package tsm;
+
+option go_package = "github.com/tsm/proto";
+option java_multiple_files = true;
+option java_package = "com.tsm.proto";
+option objc_class_prefix = "TSM";
+
+// Empty message used for requests that do not require parameters.
+message Empty {}
+
+// Core session metadata synchronised between desktop and mobile clients.
+message Session {
+  string id = 1;
+  string name = 2;
+  int64 created_timestamp = 3;
+  int64 size_bytes = 4;
+  bool encrypted = 5;
+  repeated string tags = 6;
+  string device_name = 7;
+  int64 last_active_timestamp = 8;
+}
+
+// Wrapper message returned by ListSessions.
+message SessionList {
+  repeated Session sessions = 1;
+  string next_page_token = 2;
+}
+
+// Request envelope for session listing.
+message ListSessionsRequest {
+  string session_id = 1;
+  string signature = 2;
+  bytes nonce = 3;
+}
+
+// Response envelope for session listing results.
+message ListSessionsResponse {
+  bytes encrypted_data = 1;
+  bytes nonce = 2;
+  SessionList snapshot = 3;
+}
+
+// Request message used to initiate a secure session switch.
+message SwitchRequest {
+  string session_id = 1;
+  string signature = 2;
+  bytes encrypted_data = 3;
+  bytes nonce = 4;
+}
+
+// Response message returned after attempting a session switch.
+message SwitchResponse {
+  bytes encrypted_data = 1;
+  bytes nonce = 2;
+  bool success = 3;
+  string message = 4;
+}
+
+// Request message that begins a secure backup operation.
+message BackupRequest {
+  string session_id = 1;
+  string signature = 2;
+  string target_session = 3;
+  bytes nonce = 4;
+  bytes encrypted_parameters = 5;
+}
+
+// Streaming chunk returned while transferring an encrypted backup.
+message BackupChunk {
+  bytes encrypted_chunk = 1;
+  bytes nonce = 2;
+  uint32 sequence = 3;
+  bool final_chunk = 4;
+}
+
+// Aggregated system metrics exposed to clients for observability.
+message SystemMetrics {
+  repeated Metric metrics = 1;
+  uint64 generated_timestamp = 2;
+}
+
+// Individual metric entry.
+message Metric {
+  string name = 1;
+  double value = 2;
+  map<string, string> labels = 3;
+}
+
+// Request to subscribe to session update events.
+message SessionEventRequest {
+  string session_id = 1;
+  string signature = 2;
+}
+
+// Event describing a change in session state.
+message SessionEvent {
+  string session_id = 1;
+  string event_type = 2;
+  int64 event_timestamp = 3;
+  bytes encrypted_payload = 4;
+}
+
+// Heartbeat ping used for lightweight liveness checks.
+message HeartbeatRequest {
+  string session_id = 1;
+}
+
+// Heartbeat response acknowledging the ping.
+message HeartbeatResponse {
+  int64 server_timestamp = 1;
+}
+
+service TSMService {
+  rpc ListSessions(ListSessionsRequest) returns (ListSessionsResponse);
+  rpc SwitchSession(SwitchRequest) returns (SwitchResponse);
+  rpc BackupSession(BackupRequest) returns (stream BackupChunk);
+  rpc StreamSessionEvents(SessionEventRequest) returns (stream SessionEvent);
+  rpc GetMetrics(Empty) returns (SystemMetrics);
+  rpc Heartbeat(HeartbeatRequest) returns (HeartbeatResponse);
+}
